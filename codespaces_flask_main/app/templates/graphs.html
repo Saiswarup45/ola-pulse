@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Sentiment Graphs - OlaPulse{% endblock %}
+
+{% block head %}
+<!-- Plotly.js for interactive/dynamic/3D graphs -->
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<h1>Sentiment Analysis Graphs</h1>
+<div id="sentiment-pie" style="width:100%;max-width:600px;height:400px;margin:auto;"></div>
+<div id="sentiment-bar" style="width:100%;max-width:700px;height:400px;margin:2rem auto;"></div>
+<div id="sentiment-3d" style="width:100%;max-width:700px;height:400px;margin:2rem auto;"></div>
+<script>
+  // Pie Chart
+  var pieData = [{
+    values: {{ data|tojson }},
+    labels: {{ labels|tojson }},
+    type: 'pie',
+    hole: 0.4,
+    marker: {colors: ['#6366f1', '#fbbf24', '#ef4444']},
+    textinfo: 'label+percent',
+    pull: [0.05, 0, 0.05]
+  }];
+  var pieLayout = {
+    title: "Sentiment Distribution",
+    showlegend: true
+  };
+  Plotly.newPlot('sentiment-pie', pieData, pieLayout, {responsive: true});
+
+  // Bar Chart
+  var barData = [{
+    x: {{ labels|tojson }},
+    y: {{ data|tojson }},
+    type: 'bar',
+    marker: {color: ['#6366f1', '#fbbf24', '#ef4444']},
+    text: {{ data|tojson }},
+    textposition: 'auto'
+  }];
+  var barLayout = {
+    title: "Sentiment Counts",
+    yaxis: {title: "Count"},
+    xaxis: {title: "Sentiment"},
+    bargap: 0.4
+  };
+  Plotly.newPlot('sentiment-bar', barData, barLayout, {responsive: true});
+
+  // 3D/Dynamic Chart (3D scatter for demo)
+  var z = [
+    [{{ data[0] }}, 0, 0],
+    [0, {{ data[1] }}, 0],
+    [0, 0, {{ data[2] }}]
+  ];
+  var trace3d = {
+    z: z,
+    type: 'surface',
+    colorscale: [[0, '#6366f1'], [0.5, '#fbbf24'], [1, '#ef4444']],
+    showscale: false,
+    opacity: 0.9
+  };
+  var layout3d = {
+    title: "3D Sentiment Visualization",
+    autosize: true,
+    scene: {
+      xaxis: {title: 'Positive'},
+      yaxis: {title: 'Neutral'},
+      zaxis: {title: 'Negative'}
+    }
+  };
+  Plotly.newPlot('sentiment-3d', [trace3d], layout3d, {responsive: true});
+</script>
+{% endblock %}
